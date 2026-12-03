@@ -102,53 +102,63 @@ button[data-testid="control-button-playpause"] {
 
 
 /* =========================================================
-   7. FONDO CON DESVANECIMIENTO CIRCULAR (MÁSCARA RADIAL)
+   7. FONDO ALEATORIO CON CROSSFADE Y MÁSCARA RADIAL
    ========================================================= */
 
-/* Aseguramos que el contenedor principal (cuadro rojo) sea el ancla */
+:root {
+  --cyber-bg-a: none;
+  --cyber-bg-b: none;
+  --cyber-opacity-a: 0;
+  --cyber-opacity-b: 0;
+}
+
 .Root__main-view {
   position: relative !important;
   overflow: hidden !important;
   background-color: var(--spice-main) !important;
 }
 
-/* Capa de la imagen con máscara circular difuminada */
-.Root__main-view::before {
+/* Propiedades compartidas para ambas capas de transición */
+.Root__main-view::before,
+.Root__main-view::after {
   content: "";
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 100%;
-  height: 100%;
-  /* Cambia "./bg-cyber.png" por el nombre de tu imagen en Themes/MiTema/ */
-  background-image: var(--cyber-bg-image);
+  inset: 0;
   background-size: cover;
-  /* Enfoca la parte clave de la imagen hacia la derecha, donde hay menos texto */
   background-position: 75% 20%;
   background-repeat: no-repeat;
-  
-  /* Fusión natural con el fondo oscuro para no tapar las canciones */
-  opacity: 0.45;
   mix-blend-mode: screen;
   pointer-events: none;
   z-index: 0;
+  transition: opacity 0.85s ease-in-out;
 
-  /* Máscara circular: nítida en el foco (72% X, 28% Y) y se funde a transparente */
   -webkit-mask-image: radial-gradient(
     circle at 72% 28%,
-    rgba(0, 0, 0, 1) 12%,
-    rgba(0, 0, 0, 0.65) 35%,
-    rgba(0, 0, 0, 0) 68%
+    rgba(0, 0, 0, 1) 15%,
+    rgba(0, 0, 0, 0.65) 38%,
+    rgba(0, 0, 0, 0) 70%
   );
   mask-image: radial-gradient(
     circle at 72% 28%,
-    rgba(0, 0, 0, 1) 12%,
-    rgba(0, 0, 0, 0.65) 35%,
-    rgba(0, 0, 0, 0) 65%
+    rgba(0, 0, 0, 1) 15%,
+    rgba(0, 0, 0, 0.65) 38%,
+    rgba(0, 0, 0, 0) 70%
   );
 }
 
-/* Hacemos transparentes los gradientes nativos de Spotify para que no tapen la imagen */
+/* Capa A */
+.Root__main-view::before {
+  background-image: var(--cyber-bg-a);
+  opacity: var(--cyber-opacity-a);
+}
+
+/* Capa B */
+.Root__main-view::after {
+  background-image: var(--cyber-bg-b);
+  opacity: var(--cyber-opacity-b);
+}
+
+/* Transparentar fondos nativos para no bloquear las capas */
 .main-entityHeader-backgroundColor,
 .main-actionBarBackground-background,
 .main-home-homeHeader {
@@ -156,7 +166,6 @@ button[data-testid="control-button-playpause"] {
   background-color: transparent !important;
 }
 
-/* Mantenemos el texto, carátula y botones por encima de la capa de imagen */
 .Root__main-view > * {
   position: relative;
   z-index: 1;

@@ -9,12 +9,16 @@
     "https://github.com/Ax3LJnr/spicetify-theme-2000score/blob/main/assets/yoru_portada_0.jpeg?raw=true"
   ];
 
+  // Controla la opacidad máxima deseada (0.55 para mantener legibilidad)
+  const OPACIDAD_MAXIMA = "0.55";
   let indiceActual = -1;
+  let usandoCapaA = true;
+
+  const imgPreload = new Image();
 
   function cambiarImagenAleatoria() {
     if (!imagenes.length) return;
 
-    // Evita repetir la misma imagen dos veces seguidas si hay más de una
     let nuevoIndice;
     do {
       nuevoIndice = Math.floor(Math.random() * imagenes.length);
@@ -23,15 +27,25 @@
     indiceActual = nuevoIndice;
     const urlSeleccionada = imagenes[indiceActual];
 
-    // Precarga la imagen en memoria antes de mostrarla para evitar parpadeos
-    const imgPreload = new Image();
-    imgPreload.src = urlSeleccionada;
     imgPreload.onload = () => {
-      document.documentElement.style.setProperty(
-        "--cyber-bg-image",
-        `url("${urlSeleccionada}")`
-      );
+      const root = document.documentElement.style;
+
+      if (usandoCapaA) {
+        // Carga en Capa A y la hace visible mientras desvanece Capa B
+        root.setProperty("--cyber-bg-a", `url("${urlSeleccionada}")`);
+        root.setProperty("--cyber-opacity-a", OPACIDAD_MAXIMA);
+        root.setProperty("--cyber-opacity-b", "0");
+      } else {
+        // Carga en Capa B y la hace visible mientras desvanece Capa A
+        root.setProperty("--cyber-bg-b", `url("${urlSeleccionada}")`);
+        root.setProperty("--cyber-opacity-b", OPACIDAD_MAXIMA);
+        root.setProperty("--cyber-opacity-a", "0");
+      }
+
+      usandoCapaA = !usandoCapaA;
     };
+
+    imgPreload.src = urlSeleccionada;
   }
 
   // Espera a que la API de Spicetify esté lista
